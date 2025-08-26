@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNRP - Field Service App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCkUOdZ5y7hMm0yrcCQoCvLwzdM6M8s5qk&callback=initMap" async defer></script>
+    <style>
+        :root {
+            --primary: #1a3a6c;
+            --secondary: #2a5298;
+            --accent: #3a7bd5;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --gray: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e6e9f0 0%, #eef1f5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            position: relative;
+        }
+
+        .login-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80') no-repeat center/cover;
+            opacity: 0.1;
+        }
+
+        .login-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .logo-img img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .logo-section p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #2d65c9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .social-login {
+            margin: 25px 0;
+        }
+
+        .social-login p {
+            text-align: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .social-login p:before,
+        .social-login p:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .social-login p:before {
+            left: 0;
+        }
+
+        .social-login p:after {
+            right: 0;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .microsoft { background: #0078d7; }
+        .google { background: #4285f4; }
+        .soe { background: #28a745; }
+        .drive { background: #ff5722; }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .app-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .app-logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .app-logo-text p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .user-details h3 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-left: 15px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 10px;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(58, 123, 213, 0.1);
+            color: var(--accent);
+        }
+
+        .nav-links i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+        }
+
+        .contact-info {
+            margin-top: auto;
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .contact-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .contact-icon {
+            width: 35px;
+            height: 35px;
+            background: rgba(58, 123, 213, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            margin-right: 12px;
+            font-size: 1rem;
+        }
+
+        .contact-text h4 {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .contact-text p {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Post Form */
+        .post-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            min-height: 100px;
+            resize: vertical;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .post-form textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.1);
+        }
+
+        .attachment-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .attachment-btn {
+            display: flex;
+            align-items: center;
+            padding: 8px 15px;
+            background: rgba(58, 123, 213, 0.1);
+            border: none;
+            border-radius: 20px;
+            color: var(--accent);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .attachment-btn:hover {
+            background: rgba(58, 123, 213, 0.2);
+        }
+
+        .attachment-btn i {
+            margin-right: 5px;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .location-tag {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .location-tag i {
+            margin-right: 5px;
+            color: var(--danger);
+        }
+
+        /* Preview de imagen/video */
+        .media-preview {
+            margin: 15px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            display: none;
+        }
+
+        .media-preview img, .media-preview video {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .remove-media {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Posts */
+        .posts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .post {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .post-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            margin-right: 15px;
+        }
+
+        .post-user h3 {
+            font-size: 1.05rem;
+            margin-bottom: 3px;
+        }
+
+        .post-user p {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .post-content {
+            padding: 15px;
+            line-height: 1.5;
+        }
+
+        .post-media {
+            margin: 10px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .post-media img, .post-media video {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            padding: 10px 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .post-action:hover {
+            color: var(--accent);
+        }
+
+        .post-action i {
+            margin-right: 5px;
+        }
+
+        /* Map */
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        /* File Input */
+        .file-input {
+            display: none;
+        }
+
+        /* Nuevos estilos para comentarios */
+        .comments-section {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .comment {
+            display: flex;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .comment-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: white;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .comment-time {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .comment-text {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .comment-media {
+            margin-top: 8px;
+            max-width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comment-media img, .comment-media video {
+            max-width: 250px;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .add-comment {
+            display: flex;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .comment-attach-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .comment-submit-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* Nuevos estilos para estadísticas */
+        .post-stats {
+            display: flex;
+            padding: 10px 15px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .post-stat {
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .post-stat i {
+            margin-right: 5px;
+        }
+
+        /* Modal para compartir */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .share-link-container {
+            display: flex;
+            margin: 20px 0;
+        }
+
+        .share-link {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px 0 0 10px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .copy-link-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+        }
+
+        .share-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .share-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .share-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #f0f4f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .share-label {
+            font-size: 0.8rem;
+            color: var(--dark);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .login-content {
+                padding: 30px 20px;
+            }
+            
+            .app-header {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .user-info {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                margin-top: 10px;
+            }
+            
+            .app-logo {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .attachment-options {
+                flex-direction: column;
+            }
+            
+            .attachment-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .post-actions {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .add-comment {
+                flex-direction: column;
+            }
+
+            .comment-submit-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="container">
+        <div class="login-container" id="loginScreen">
+            <div class="login-overlay"></div>
+            <div class="login-content">
+                <div class="logo-section">
+                    <div class="logo-img">
+                        <div style="text-align: center; font-weight: bold; color: #1a3a6c; font-size: 1.2rem;">
+                            PNRP<br>
+                            <span style="font-size: 0.9rem;">Programa Nacional para la Reducción de Pérdidas</span>
+                        </div>
+                    </div>
+                    <h1>FIELD SERVICE</h1>
+                    <p>Sistema de gestión en campo</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" class="form-control" placeholder="Ingrese su usuario" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" class="form-control" placeholder="Ingrese su contraseña" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Iniciar Sesión</button>
+                    
+                    <div class="social-login">
+                        <p>o inicia sesión con</p>
+                        <div class="social-icons">
+                            <div class="social-btn microsoft" title="Outlook">
+                                <i class="fab fa-microsoft"></i>
+                            </div>
+                            <div class="social-btn google" title="Gmail">
+                                <i class="fab fa-google"></i>
+                            </div>
+                            <div class="social-btn soe" title="SOE">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="social-btn drive" title="Drive">
+                                <i class="fab fa-google-drive"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-outline" id="forgotPassword">
+                        ¿Olvidaste tu contraseña?
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Main Application -->
+        <div class="app-container" id="appScreen">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="app-logo">
+                    <div class="app-logo-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div class="app-logo-text">
+                        <h1>PNRP - Field Service</h1>
+                        <p>Sistema de gestión en campo</p>
+                    </div>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-avatar">RD</div>
+                    <div class="user-details">
+                        <h3>Ramón David Alvarado</h3>
+                        <p>Área de Tecnología de Información</p>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Salir
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <h3 class="nav-title">Menú de Navegación</h3>
+                    <ul class="nav-links">
+                        <li><a href="#" class="active"><i class="fas fa-home"></i> Inicio</a></li>
+                        <li><a href="#"><i class="fas fa-map-marked-alt"></i> Mapa</a></li>
+                        <li><a href="#"><i class="fas fa-tasks"></i> Tareas</a></li>
+                        <li><a href="#"><i class="fas fa-file-alt"></i> Reportes</a></li>
+                        <li><a href="#"><i class="fas fa-users"></i> Equipos</a></li>
+                        <li><a href="#"><i class="fas fa-cog"></i> Configuración</a></li>
+                    </ul>
+                    
+                    <div class="contact-info">
+                        <h3>Información de Contacto</h3>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Nombre</h4>
+                                <p>Ramón David Alvarado</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Correo</h4>
+                                <p>202100209@umh.edu.hn</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Teléfono</h4>
+                                <p>9523-3909</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Departamento</h4>
+                                <p>Tecnología de Información</p>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+                
+                <!-- Content Area -->
+                <main class="content-area">
+                    <!-- Post Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Crear Nueva Publicación</h2>
+                        </div>
+                        <div class="card-body">
+                            <form class="post-form" id="postForm">
+                                <textarea id="postContent" placeholder="¿Qué estás haciendo en el campo hoy?"></textarea>
+                                
+                                <div class="media-preview" id="mediaPreview">
+                                    <button type="button" class="remove-media" id="removeMediaBtn">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="attachment-options">
+                                    <button type="button" class="attachment-btn" id="photoBtn">
+                                        <i class="fas fa-camera"></i> Foto
+                                    </button>
+                                    <button type="button" class="attachment-btn" id="videoBtn">
+                                        <i class="fas fa-video"></i> Video
+                                    </button>
+                                    <button type="button" class="attachment-btn">
+                                        <i class="fas fa-file"></i> Documento
+                                    </button>
+                                    <button type="button" class="attachment-btn">
+                                        <i class="fas fa-map-marker-alt"></i> Ubicación
+                                    </button>
+                                </div>
+                                
+                                <input type="file" id="photoInput" class="file-input" accept="image/*">
+                                <input type="file" id="videoInput" class="file-input" accept="video/*">
+                                
+                                <div class="post-actions">
+                                    <div class="location-tag">
+                                        <i class="fas fa-map-pin"></i> Tocoa, Colón
+                                    </div>
+                                    <button type="submit" class="btn">Publicar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Posts -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Actividad Reciente</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="posts-container" id="postsContainer">
+                                <!-- Las publicaciones se cargarán aquí dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Map -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Mapa de Operaciones</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para compartir -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Compartir Ubicación</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>Comparte esta ubicación con tu equipo:</p>
+            <div class="share-link-container">
+                <input type="text" class="share-link" id="shareLink" readonly>
+                <button class="copy-link-btn" id="copyLinkBtn">Copiar</button>
+            </div>
+            <div class="share-options">
+                <div class="share-option" id="shareWhatsapp">
+                    <div class="share-icon" style="color: #25D366;">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <span class="share-label">WhatsApp</span>
+                </div>
+                <div class="share-option" id="shareEmail">
+                    <div class="share-icon" style="color: #EA4335;">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <span class="share-label">Correo</span>
+                </div>
+                <div class="share-option" id="shareTeams">
+                    <div class="share-icon" style="color: #6264A7;">
+                        <i class="fab fa-microsoft"></i>
+                    </div>
+                    <span class="share-label">Teams</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de usuario
+        const user = {
+            name: "Ramón David Alvarado",
+            email: "202100209@umh.edu.hn",
+            phone: "9523-3909",
+            department: "Tecnología de Información",
+            avatar: "RD"
+        };
+
+        // Almacenamiento de publicaciones
+        let posts = JSON.parse(localStorage.getItem('fieldServicePosts')) || [];
+        let currentMedia = null;
+        let currentCommentMedia = {}; // Almacenar adjuntos de comentarios por post
+
+        // Login Functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Validar credenciales
+            if(username === '202100209' && password === '123') {
+                // Ocultar login y mostrar app
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appScreen').style.display = 'flex';
+                
+                // Inicializar mapa
+                initMap();
+                
+                // Cargar publicaciones
+                loadPosts();
+            } else {
+                alert('Usuario o contraseña incorrectos. Intente nuevamente.');
+            }
+        });
+        
+        // Logout Functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appScreen').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        });
+        
+        // Social Login Buttons
+        document.querySelectorAll('.social-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const service = this.classList[1];
+                alert(`Iniciando sesión con ${service === 'microsoft' ? 'Outlook' : 
+                       service === 'google' ? 'Gmail' : 
+                       service === 'soe' ? 'SOE' : 'Google Drive'}`);
+            });
+        });
+        
+        // Forgot Password
+        document.getElementById('forgotPassword').addEventListener('click', function() {
+            alert('Se ha enviado un enlace de recuperación a su correo electrónico registrado.');
+        });
+        
+        // Initialize Map
+        function initMap() {
+            // Coordenadas de Tocoa, Colón
+            const tocoa = { lat: 15.683333, lng: -86.0 };
+            
+            // Crear mapa
+            const map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 12,
+                center: tocoa,
+                mapTypeId: 'hybrid', // Mapa satelital
+                styles: [
+                    {
+                        featureType: "poi",
+                        stylers: [{ visibility: "off" }]
+                    }
+                ]
+            });
+            
+            // Agregar marcador
+            new google.maps.Marker({
+                position: tocoa,
+                map: map,
+                title: 'Ubicación Principal',
+                icon: {
+                    url: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                }
+            });
+        }
+        
+        // Photo Button
+        document.getElementById('photoBtn').addEventListener('click', function() {
+            document.getElementById('photoInput').click();
+        });
+        
+        // Video Button
+        document.getElementById('videoBtn').addEventListener('click', function() {
+            document.getElementById('videoInput').click();
+        });
+        
+        // Handle Photo Selection
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    currentMedia = {
+                        type: 'image',
+                        src: event.target.result
+                    };
+                    
+                    showMediaPreview(currentMedia);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Handle Video Selection
+        document.getElementById('videoInput').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    currentMedia = {
+                        type: 'video',
+                        src: event.target.result
+                    };
+                    
+                    showMediaPreview(currentMedia);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Show Media Preview
+        function showMediaPreview(media) {
+            const preview = document.getElementById('mediaPreview');
+            preview.innerHTML = '';
+            
+            if (media.type === 'image') {
+                preview.innerHTML = `
+                    <img src="${media.src}" alt="Preview">
+                    <button type="button" class="remove-media" id="removeMediaBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+            } else if (media.type === 'video') {
+                preview.innerHTML = `
+                    <video controls>
+                        <source src="${media.src}" type="video/mp4">
+                        Tu navegador no soporta videos.
+                    </video>
+                    <button type="button" class="remove-media" id="removeMediaBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+            }
+            
+            preview.style.display = 'block';
+            
+            // Add event listener to remove button
+            document.getElementById('removeMediaBtn').addEventListener('click', function() {
+                preview.style.display = 'none';
+                currentMedia = null;
+                document.getElementById('photoInput').value = '';
+                document.getElementById('videoInput').value = '';
+            });
+        }
+        
+        // Post Form Submission
+        document.getElementById('postForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const content = document.getElementById('postContent').value.trim();
+            
+            if (content || currentMedia) {
+                // Crear nueva publicación
+                const newPost = {
+                    id: Date.now(),
+                    author: user.name,
+                    avatar: user.avatar,
+                    content: content,
+                    media: currentMedia,
+                    timestamp: new Date().toLocaleString(),
+                    likes: 0,
+                    views: 0,
+                    comments: []
+                };
+                
+                // Agregar a la lista
+                posts.unshift(newPost);
+                
+                // Guardar en localStorage
+                localStorage.setItem('fieldServicePosts', JSON.stringify(posts));
+                
+                // Recargar publicaciones
+                loadPosts();
+                
+                // Resetear formulario
+                this.reset();
+                document.getElementById('mediaPreview').style.display = 'none';
+                currentMedia = null;
+                document.getElementById('photoInput').value = '';
+                document.getElementById('videoInput').value = '';
+                
+                alert('Publicación creada exitosamente!');
+            } else {
+                alert('Por favor, escribe un mensaje o adjunta un archivo.');
+            }
+        });
+        
+        // Load Posts from Storage
+        function loadPosts() {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: var(--gray);">No hay publicaciones todavía. ¡Sé el primero en publicar!</p>';
+                return;
+            }
+            
+            posts.forEach(post => {
+                // Incrementar vistas
+                post.views = (post.views || 0) + 1;
+                
+                const postEl = document.createElement('div');
+                postEl.className = 'post';
+                postEl.dataset.postId = post.id;
+                
+                postEl.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-avatar">${post.avatar}</div>
+                        <div class="post-user">
+                            <h3>${post.author}</h3>
+                            <p>${post.timestamp}</p>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>${post.content}</p>
+                        ${post.media ? `
+                            <div class="post-media">
+                                ${post.media.type === 'image' ? 
+                                    `<img src="${post.media.src}" alt="Publicación">` : 
+                                    `<video controls>
+                                        <source src="${post.media.src}" type="video/mp4">
+                                        Tu navegador no soporta videos.
+                                    </video>`}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="post-stats">
+                        <div class="post-stat">
+                            <i class="far fa-thumbs-up"></i> ${post.likes} Me gusta
+                        </div>
+                        <div class="post-stat">
+                            <i class="far fa-comment"></i> ${post.comments.length} Comentarios
+                        </div>
+                        <div class="post-stat">
+                            <i class="far fa-eye"></i> ${post.views} Vistas
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <div class="post-action like-btn">
+                            <i class="far fa-thumbs-up"></i> Me gusta
+                        </div>
+                        <div class="post-action comment-btn">
+                            <i class="far fa-comment"></i> Comentar
+                        </div>
+                        <div class="post-action share-btn">
+                            <i class="fas fa-share"></i> Compartir
+                        </div>
+                    </div>
+                    <div class="comments-section">
+                        <div class="comments-list" id="comments-${post.id}">
+                            ${renderComments(post.comments)}
+                        </div>
+                        <div class="add-comment">
+                            <input type="text" class="comment-input" id="comment-input-${post.id}" placeholder="Escribe un comentario...">
+                            <button class="comment-attach-btn" data-post-id="${post.id}">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <button class="comment-submit-btn" data-post-id="${post.id}">Comentar</button>
+                        </div>
+                        <input type="file" class="comment-media-input" id="comment-media-${post.id}" accept="image/*,video/*" style="display: none;">
+                    </div>
+                `;
+                
+                container.appendChild(postEl);
+                
+                // Agregar eventos para este post
+                const postId = post.id;
+                
+                // Botón de like
+                postEl.querySelector('.like-btn').addEventListener('click', function() {
+                    const post = posts.find(p => p.id == postId);
+                    if (post) {
+                        post.likes++;
+                        localStorage.setItem('fieldServicePosts', JSON.stringify(posts));
+                        loadPosts();
+                    }
+                });
+                
+                // Botón de compartir
+                postEl.querySelector('.share-btn').addEventListener('click', function() {
+                    const post = posts.find(p => p.id == postId);
+                    if (post) {
+                        showShareModal(post);
+                    }
+                });
+                
+                // Botón de adjuntar en comentario
+                postEl.querySelector('.comment-attach-btn').addEventListener('click', function() {
+                    document.getElementById(`comment-media-${postId}`).click();
+                });
+                
+                // Manejar adjuntos en comentarios
+                document.getElementById(`comment-media-${postId}`).addEventListener('change', function(e) {
+                    if (e.target.files.length > 0) {
+                        const file = e.target.files[0];
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(event) {
+                            currentCommentMedia[postId] = {
+                                type: file.type.startsWith('image') ? 'image' : 'video',
+                                src: event.target.result
+                            };
+                            
+                            alert('Adjunto agregado al comentario');
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    }
+                });
+                
+                // Botón de enviar comentario
+                postEl.querySelector('.comment-submit-btn').addEventListener('click', function() {
+                    const commentInput = document.getElementById(`comment-input-${postId}`);
+                    const content = commentInput.value.trim();
+                    
+                    if (content || currentCommentMedia[postId]) {
+                        const post = posts.find(p => p.id == postId);
+                        if (post) {
+                            const newComment = {
+                                id: Date.now(),
+                                author: user.name,
+                                avatar: user.avatar,
+                                content: content,
+                                media: currentCommentMedia[postId] || null,
+                                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            };
+                            
+                            post.comments.push(newComment);
+                            localStorage.setItem('fieldServicePosts', JSON.stringify(posts));
+                            loadPosts();
+                            
+                            // Resetear
+                            commentInput.value = '';
+                            currentCommentMedia[postId] = null;
+                        }
+                    } else {
+                        alert('Por favor, escribe un comentario o adjunta un archivo');
+                    }
+                });
+            });
+            
+            // Guardar posts actualizados
+            localStorage.setItem('fieldServicePosts', JSON.stringify(posts));
+        }
+        
+        // Render comments
+        function renderComments(comments) {
+            if (comments.length === 0) return '';
+            
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-avatar">${comment.avatar}</div>
+                    <div class="comment-content">
+                        <div class="comment-header">
+                            <span class="comment-author">${comment.author}</span>
+                            <span class="comment-time">${comment.timestamp}</span>
+                        </div>
+                        <div class="comment-text">${comment.content}</div>
+                        ${comment.media ? `
+                            <div class="comment-media">
+                                ${comment.media.type === 'image' ? 
+                                    `<img src="${comment.media.src}" alt="Comentario">` : 
+                                    `<video controls>
+                                        <source src="${comment.media.src}" type="video/mp4">
+                                        Tu navegador no soporta videos.
+                                    </video>`}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Show share modal
+        function showShareModal(post) {
+            const modal = document.getElementById('shareModal');
+            const shareLink = document.getElementById('shareLink');
+            
+            // Generar link de ubicación de Tocoa, Colón
+            const locationLink = `https://www.google.com/maps?q=15.683333,-86.0&postId=${post.id}`;
+            shareLink.value = locationLink;
+            
+            modal.style.display = 'flex';
+            
+            // Botón para copiar link
+            document.getElementById('copyLinkBtn').addEventListener('click', function() {
+                shareLink.select();
+                document.execCommand('copy');
+                alert('Enlace copiado al portapapeles');
+            });
+            
+            // Botón para compartir por WhatsApp
+            document.getElementById('shareWhatsapp').addEventListener('click', function() {
+                window.open(`https://api.whatsapp.com/send?text=Mira esta ubicación: ${encodeURIComponent(locationLink)}`);
+            });
+            
+            // Botón para compartir por correo
+            document.getElementById('shareEmail').addEventListener('click', function() {
+                window.location.href = `mailto:?subject=Compartiendo ubicación&body=Mira esta ubicación: ${encodeURIComponent(locationLink)}`;
+            });
+            
+            // Botón para compartir por Teams
+            document.getElementById('shareTeams').addEventListener('click', function() {
+                alert('Compartiendo en Microsoft Teams...');
+                // En un entorno real, se usaría la API de Teams
+            });
+            
+            // Cerrar modal
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            // Cerrar al hacer clic fuera del modal
+            window.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+        
+        // Simular algunas publicaciones iniciales
+        if (posts.length === 0) {
+            posts = [
+                {
+                    id: 1,
+                    author: user.name,
+                    avatar: user.avatar,
+                    content: "Realizando mantenimiento preventivo en los servidores del centro de datos. Todo funciona correctamente y dentro de los parámetros establecidos.",
+                    media: null,
+                    timestamp: "Hace 15 minutos",
+                    likes: 3,
+                    views: 12,
+                    comments: [
+                        {
+                            id: 101,
+                            author: "Carlos Martínez",
+                            avatar: "CM",
+                            content: "Excelente trabajo, Ramón. ¿Puedes revisar también el router principal?",
+                            media: null,
+                            timestamp: "Hace 10 minutos"
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    author: user.name,
+                    avatar: user.avatar,
+                    content: "Instalando nuevos puntos de acceso WiFi en la oficina regional. Cobertura mejorada en todas las áreas.",
+                    media: {
+                        type: 'image',
+                        src: 'https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                    },
+                    timestamp: "Hace 3 horas",
+                    likes: 8,
+                    views: 24,
+                    comments: [
+                        {
+                            id: 201,
+                            author: "Ana López",
+                            avatar: "AL",
+                            content: "La señal en la sala de reuniones ahora es perfecta. ¡Gracias!",
+                            media: null,
+                            timestamp: "Hace 2 horas"
+                        },
+                        {
+                            id: 202,
+                            author: "Juan Pérez",
+                            avatar: "JP",
+                            content: "¿Podrías instalar uno también en el área de producción?",
+                            media: null,
+                            timestamp: "Hace 1 hora"
+                        }
+                    ]
+                }
+            ];
+            localStorage.setItem('fieldServicePosts', JSON.stringify(posts));
+        }
+    </script>
+</body>
+</html>
